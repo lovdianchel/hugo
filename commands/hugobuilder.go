@@ -1043,6 +1043,7 @@ func (c *hugoBuilder) handleEvents(watcher *watcher.Batcher,
 			}
 
 			changed := c.changeDetector.changed()
+			searchChanged := h.HasDeferredSearchChanges()
 			if c.changeDetector != nil {
 				if len(changed) >= 10 {
 					lrl.Logf("build changed %d files", len(changed))
@@ -1050,6 +1051,10 @@ func (c *hugoBuilder) handleEvents(watcher *watcher.Batcher,
 					lrl.Logf("build changed %d files: %q", len(changed), changed)
 				}
 				if len(changed) == 0 {
+					if searchChanged {
+						lrl.Logf("search index changed, force refresh")
+						livereload.ForceRefresh()
+					}
 					// Nothing has changed.
 					return
 				}
